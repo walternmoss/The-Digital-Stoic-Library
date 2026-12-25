@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How to Use — The Digital Stoic Library</title>
+    <style>
+        :root {
+            --stoic-red: #8b1a1a;
+            --bg-cream: #fdfaf6;
+            --border-tan: #e0d7c6;
+            --text-main: #333;
+        }
+        body {
+            margin: 0;
+            font-family: 'Constantia', 'Georgia', serif;
+            background: var(--bg-cream);
+            color: var(--text-main);
+            line-height: 1.65;
+        }
+        header {
+            background: #fff;
+            border-bottom: 3px solid var(--stoic-red);
+            padding: 28px 20px;
+            text-align: center;
+        }
+        h1 { margin: 0; color: var(--stoic-red); font-variant: small-caps; }
+        main {
+            max-width: 820px;
+            margin: 36px auto;
+            padding: 0 20px 48px;
+        }
+        section {
+            background: #fff;
+            border: 1px solid var(--border-tan);
+            border-radius: 8px;
+            padding: 22px 26px;
+            margin-bottom: 20px;
+        }
+        h2 { margin-top: 0; color: var(--stoic-red); font-size: 1.25rem; }
+        kbd {
+            background: #f4efe6;
+            border: 1px solid var(--border-tan);
+            border-radius: 4px;
+            padding: 1px 6px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 0.9em;
+        }
+        .actions { margin-top: 14px; display: flex; gap: 12px; flex-wrap: wrap; }
+        a.btn {
+            display: inline-block;
+            padding: 9px 16px;
+            border-radius: 4px;
+            text-decoration: none;
+            background: var(--stoic-red);
+            color: #fff;
+            font-size: 0.9rem;
+        }
+        a.btn.secondary {
+            background: #fff;
+            color: var(--stoic-red);
+            border: 1px solid var(--stoic-red);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>How to Use the Digital Stoic Library</h1>
+        <p>Navigation, lexical tagging, dog-ears, and companion study tools</p>
+    </header>
+    <main>
+        <section>
+            <h2>Stepping Through Sections</h2>
+            <ul>
+                <li>Use <strong>&larr; Prev</strong> and <strong>Next &rarr;</strong> in the toolbar, or press <kbd>&larr;</kbd> / <kbd>&rarr;</kbd> on your keyboard (outside dropdowns and text boxes).</li>
+                <li>Filter by <strong>Stoic Concept</strong> or <strong>Saved</strong> to narrow the section list before stepping.</li>
+            </ul>
+        </section>
+        <section>
+            <h2>Lexical Tags, Favorites &amp; Custom Tags</h2>
+            <ul>
+                <li>Click any <strong>Stoic lexicon tag</strong> under the Greek text to highlight matching stems and open the definition card; click it again to clear.</li>
+                <li>Click <strong>&#9734; Favorite</strong> to star a passage, then choose <strong>Favorites Only</strong> in the <strong>Saved</strong> dropdown to review it.</li>
+                <li>Type a label in <strong>Add custom tag...</strong> and press <kbd>Enter</kbd> or <strong>+ Tag</strong> to attach personal tags (click <code>&times;</code> on a pill to remove).</li>
+            </ul>
+        </section>
+        <section>
+            <h2>Dog-Ears &amp; Direct Links</h2>
+            <ul>
+                <li>Click <strong>Dog-ear</strong> to save your place in that reader (stored locally in your browser via <code>localStorage</code>). When you return, click <strong>Jump to dog-ear</strong> to resume.</li>
+                <li>Each section updates the URL hash (<code>#sec=...</code>), so you can copy the address directly from your browser's location bar to bookmark or share a passage.</li>
+            </ul>
+        </section>
+        <section>
+            <h2>Companion Practice Tool</h2>
+            <p>Want spaced drills on Greek and Latin vocabulary outside the readers?</p>
+            <div class="actions">
+                <a class="btn" href="https://walternmoss.github.io/Classical-Lexicon-App/#lang=grc&amp;mode=flashcards" target="_blank" rel="noopener">Open Classical Lexicon &amp; Practice Studio</a>
+                <a class="btn secondary" href="index.html">Back to Library</a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

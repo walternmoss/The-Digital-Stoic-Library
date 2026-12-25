@@ -11,6 +11,10 @@
             --text-main: #333;
             --accent-amber: #f2c94c;
             --highlight-bg: rgba(242, 201, 76, 0.6);
+            --dogear-gold: #b88a3b;
+            --dogear-bg: #f8eed8;
+            --fav-gold: #c98a12;
+            --fav-bg: #fff4d6;
         }
 
         body {
@@ -30,12 +34,55 @@
         .controls {
             text-align: center; padding: 12px;
             background: #fff; border-bottom: 1px solid var(--border-tan);
-            display: flex; justify-content: center; gap: 20px; align-items: center;
+            display: flex; justify-content: center; gap: 10px; align-items: center;
+            flex-wrap: wrap;
         }
 
-        select { 
+        select {
             padding: 6px 12px; font-family: serif; border: 1px solid var(--border-tan);
             border-radius: 4px; background: #fff; cursor: pointer;
+        }
+
+        .nav-btn {
+            padding: 6px 11px;
+            font-family: serif;
+            font-size: 0.9rem;
+            border: 1px solid var(--border-tan);
+            border-radius: 4px;
+            background: #fff;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: #f4efe6;
+            border-color: var(--stoic-red);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .nav-btn.is-dogeared {
+            background: var(--dogear-bg);
+            border-color: var(--dogear-gold);
+            color: #5c3f0c;
+            font-weight: bold;
+        }
+
+        .nav-btn.is-favorite {
+            background: var(--fav-bg);
+            border-color: var(--fav-gold);
+            color: #6b4704;
+            font-weight: bold;
+        }
+
+        .section-status {
+            font-size: 0.85rem;
+            color: #666;
+            min-width: 68px;
         }
 
         main {
@@ -50,8 +97,8 @@
             display: flex; flex-direction: column;
         }
 
-        .pane h2 { 
-            margin-top: 0; font-size: 0.8rem; text-transform: uppercase; 
+        .pane h2 {
+            margin-top: 0; font-size: 0.8rem; text-transform: uppercase;
             letter-spacing: 1.5px; color: var(--stoic-red); border-bottom: 1px solid #eee;
             padding-bottom: 8px; margin-bottom: 15px;
         }
@@ -68,13 +115,34 @@
 
         .grc-word-highlight { transition: background-color 0.2s; border-radius: 2px; font-weight: bold; }
 
-        .lexicon-tags { 
-            display: flex; flex-wrap: wrap; gap: 8px; 
+        .lexicon-tags {
+            display: flex; flex-wrap: wrap; gap: 8px;
             margin-top: 20px; padding-top: 15px; border-top: 1px dashed var(--border-tan);
         }
-        
+
         .lex-tag { font-size: 0.8rem; background: #fcfcfc; border: 1px solid var(--border-tan); padding: 4px 10px; border-radius: 4px; cursor: pointer; }
         .lex-tag:hover { border-color: var(--stoic-red); color: var(--stoic-red); }
+
+        .custom-tags-bar {
+            display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+            margin-top: 14px; padding-top: 12px; border-top: 1px solid #f0ebe0;
+        }
+
+        .custom-tag-pill {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-size: 0.8rem; background: var(--fav-bg); border: 1px solid var(--border-tan);
+            color: #4a3a1a; padding: 3px 8px; border-radius: 999px;
+        }
+
+        .custom-tag-pill button {
+            border: none; background: none; color: inherit; cursor: pointer;
+            font-size: 0.9rem; line-height: 1; padding: 0;
+        }
+
+        .custom-tag-input {
+            padding: 5px 9px; font-family: serif; font-size: 0.85rem;
+            border: 1px solid var(--border-tan); border-radius: 4px; width: 150px;
+        }
 
         .notes-pane { grid-column: span 2; }
         #notesContent { font-size: 1rem; line-height: 1.5; font-style: italic; color: #555; }
@@ -94,15 +162,28 @@
 
 <div class="controls">
     <div>
-        <label>Stoic Concept: </label>
+        <label for="conceptSelect">Stoic Concept: </label>
         <select id="conceptSelect">
             <option value="all">View All</option>
         </select>
     </div>
     <div>
-        <label>Section: </label>
+        <label for="savedFilterSelect">Saved: </label>
+        <select id="savedFilterSelect">
+            <option value="all">All Sections</option>
+            <option value="favorites">Favorites Only</option>
+        </select>
+    </div>
+    <div>
+        <label for="chapterSelect">Section: </label>
         <select id="chapterSelect"></select>
     </div>
+    <button type="button" id="prevBtn" class="nav-btn" title="Previous section (Left arrow)">&larr; Prev</button>
+    <button type="button" id="nextBtn" class="nav-btn" title="Next section (Right arrow)">Next &rarr;</button>
+    <span id="sectionStatus" class="section-status"></span>
+    <button type="button" id="favBtn" class="nav-btn" title="Toggle favorite section">&#9734; Favorite</button>
+    <button type="button" id="dogEarBtn" class="nav-btn" title="Dog-ear current section">Dog-ear</button>
+    <button type="button" id="jumpDogEarBtn" class="nav-btn" hidden>Jump to dog-ear</button>
 </div>
 
 <main>
@@ -111,8 +192,13 @@
         <div id="greekText"></div>
         <div id="defDisplay" class="definition-display"></div>
         <div class="lexicon-tags" id="lexiconTags"></div>
+        <div class="custom-tags-bar" id="customTagsBar">
+            <input type="text" id="customTagInput" class="custom-tag-input" placeholder="Add custom tag..." maxlength="32">
+            <button type="button" id="addTagBtn" class="nav-btn">+ Tag</button>
+            <div id="customTagList" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+        </div>
     </div>
-    
+
     <div class="pane">
         <h2>English Translation</h2>
         <div id="englishText"></div>
@@ -125,8 +211,13 @@
 </main>
 
 <script>
+    const DOGEAR_KEY = 'dsl_dogear_discourses';
+    const FAV_KEY = 'dsl_favorites_discourses';
+    const TAGS_KEY = 'dsl_tags_discourses';
+
     let discoursesData = [];
     let activeTagIdx = null;
+    let currentRef = null;
 
     // Stem map from working readers
     const stemMap = {
@@ -139,20 +230,203 @@
         return str.normalize('NFD').replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[\u0345]/g, '').replace(/[ʼ'’]/g, '');
     }
 
+    function readJSON(key, fallback) {
+        try {
+            const raw = localStorage.getItem(key);
+            return raw ? JSON.parse(raw) : fallback;
+        } catch {
+            return fallback;
+        }
+    }
+
+    function writeJSON(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); } catch {}
+    }
+
+    function getSavedDogEar() {
+        try { return localStorage.getItem(DOGEAR_KEY); } catch { return null; }
+    }
+
+    function setSavedDogEar(ref) {
+        try {
+            if (ref) localStorage.setItem(DOGEAR_KEY, ref);
+            else localStorage.removeItem(DOGEAR_KEY);
+        } catch {}
+    }
+
+    function getFavorites() {
+        return new Set(readJSON(FAV_KEY, []));
+    }
+
+    function setFavorites(setObj) {
+        writeJSON(FAV_KEY, Array.from(setObj));
+    }
+
+    function getCustomTagsMap() {
+        return readJSON(TAGS_KEY, {});
+    }
+
+    function setCustomTagsMap(mapObj) {
+        writeJSON(TAGS_KEY, mapObj);
+    }
+
+    function getHashRef() {
+        const m = location.hash.match(/sec=([^&]+)/);
+        return m ? decodeURIComponent(m[1]) : null;
+    }
+
+    function refreshSavedFilterOptions(preserveValue = null) {
+        const filterSel = document.getElementById('savedFilterSelect');
+        const currentVal = preserveValue ?? filterSel.value;
+        const tagsMap = getCustomTagsMap();
+        const allCustomTags = new Set();
+
+        Object.values(tagsMap).forEach(arr => {
+            if (Array.isArray(arr)) arr.forEach(t => allCustomTags.add(t));
+        });
+
+        filterSel.innerHTML = `
+            <option value="all">All Sections</option>
+            <option value="favorites">Favorites Only</option>
+        `;
+
+        Array.from(allCustomTags).sort((a, b) => a.localeCompare(b)).forEach(tag => {
+            const opt = document.createElement('option');
+            opt.value = `tag:${tag}`;
+            opt.textContent = `Tag: ${tag}`;
+            filterSel.appendChild(opt);
+        });
+
+        if (Array.from(filterSel.options).some(o => o.value === currentVal)) {
+            filterSel.value = currentVal;
+        } else {
+            filterSel.value = 'all';
+        }
+    }
+
+    function getFilteredEntries() {
+        const concept = document.getElementById('conceptSelect').value;
+        const savedFilter = document.getElementById('savedFilterSelect').value;
+        const favorites = getFavorites();
+        const tagsMap = getCustomTagsMap();
+
+        return discoursesData.filter(entry => {
+            const ref = String(entry.ref);
+            const matchesConcept = concept === 'all' || (entry.thematic_lexicon || []).some(l => l.term === concept);
+            if (!matchesConcept) return false;
+
+            if (savedFilter === 'favorites') return favorites.has(ref);
+            if (savedFilter.startsWith('tag:')) {
+                const targetTag = savedFilter.slice(4);
+                return (tagsMap[ref] || []).includes(targetTag);
+            }
+            return true;
+        });
+    }
+
+    function renderCustomTagsForCurrent() {
+        const listEl = document.getElementById('customTagList');
+        listEl.innerHTML = '';
+        if (!currentRef) return;
+
+        const tagsMap = getCustomTagsMap();
+        const tags = tagsMap[currentRef] || [];
+
+        tags.forEach(tag => {
+            const pill = document.createElement('span');
+            pill.className = 'custom-tag-pill';
+
+            const label = document.createElement('span');
+            label.textContent = tag;
+
+            const removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.title = `Remove tag "${tag}"`;
+            removeBtn.textContent = '×';
+            removeBtn.onclick = () => {
+                const map = getCustomTagsMap();
+                map[currentRef] = (map[currentRef] || []).filter(t => t !== tag);
+                if (!map[currentRef].length) delete map[currentRef];
+                setCustomTagsMap(map);
+                refreshSavedFilterOptions();
+                renderCustomTagsForCurrent();
+            };
+
+            pill.append(label, removeBtn);
+            listEl.appendChild(pill);
+        });
+    }
+
+    function updateNavUI() {
+        const selector = document.getElementById('chapterSelect');
+        const idx = selector.selectedIndex;
+        const total = selector.options.length;
+
+        document.getElementById('prevBtn').disabled = total === 0 || idx <= 0;
+        document.getElementById('nextBtn').disabled = total === 0 || idx >= total - 1;
+        document.getElementById('sectionStatus').textContent = total ? `${idx + 1} / ${total}` : '0 / 0';
+
+        const favs = getFavorites();
+        const favBtn = document.getElementById('favBtn');
+        const isFav = Boolean(currentRef && favs.has(currentRef));
+        favBtn.classList.toggle('is-favorite', isFav);
+        favBtn.innerHTML = isFav ? '&#9733; Favorited' : '&#9734; Favorite';
+
+        const saved = getSavedDogEar();
+        const earBtn = document.getElementById('dogEarBtn');
+        const jumpBtn = document.getElementById('jumpDogEarBtn');
+
+        const isCurrentDogEared = Boolean(saved && currentRef && String(saved) === String(currentRef));
+        earBtn.classList.toggle('is-dogeared', isCurrentDogEared);
+        earBtn.textContent = isCurrentDogEared ? 'Dog-eared' : 'Dog-ear';
+
+        const existsInCorpus = saved && discoursesData.some(m => String(m.ref) === String(saved));
+        if (existsInCorpus) {
+            jumpBtn.hidden = false;
+            jumpBtn.textContent = `Jump to dog-ear (${saved})`;
+        } else {
+            jumpBtn.hidden = true;
+        }
+
+        renderCustomTagsForCurrent();
+    }
+
     async function init() {
         try {
             const response = await fetch('discourses_final_clean.json');
             discoursesData = await response.json();
             setupSelectors();
-            render("1.1");
+            refreshSavedFilterOptions('all');
+
+            const hashRef = getHashRef();
+            const defaultRef = discoursesData.some(m => String(m.ref) === '1.1')
+                ? '1.1'
+                : (discoursesData[0] ? String(discoursesData[0].ref) : null);
+            applyFiltersAndRender(hashRef || defaultRef);
         } catch (err) { console.error(err); }
     }
 
-    function render(refId) {
+    function render(refId, { updateHash = true } = {}) {
         const entry = discoursesData.find(m => String(m.ref) === String(refId));
         if (!entry) return;
+
+        currentRef = String(entry.ref);
         activeTagIdx = null;
         document.getElementById('defDisplay').style.display = 'none';
+
+        const selector = document.getElementById('chapterSelect');
+        let optIdx = Array.from(selector.options).findIndex(o => String(o.value) === currentRef);
+        if (optIdx === -1) {
+            document.getElementById('conceptSelect').value = 'all';
+            document.getElementById('savedFilterSelect').value = 'all';
+            populateChapterOptions(discoursesData);
+            optIdx = Array.from(selector.options).findIndex(o => String(o.value) === currentRef);
+        }
+        if (optIdx >= 0) selector.selectedIndex = optIdx;
+
+        if (updateHash) {
+            history.replaceState(null, '', `#sec=${encodeURIComponent(currentRef)}`);
+        }
 
         document.getElementById('greekText').textContent = entry.greek;
         document.getElementById('englishText').textContent = entry.english;
@@ -160,12 +434,12 @@
 
         const tagsContainer = document.getElementById('lexiconTags');
         tagsContainer.innerHTML = '';
-        
+
         (entry.thematic_lexicon || []).forEach((item, index) => {
             const span = document.createElement('span');
             span.className = 'lex-tag';
             span.textContent = item.term;
-            
+
             span.onclick = () => {
                 const defBar = document.getElementById('defDisplay');
                 if (activeTagIdx === index) {
@@ -184,21 +458,21 @@
             };
             tagsContainer.appendChild(span);
         });
+
+        updateNavUI();
     }
 
     function highlight(raw, term) {
-        // Multi-word phrase logic
-        if(term.includes("ἐφʼ ἡμῖν") || term.includes("eph’ hēmin")) {
+        if (term.includes("ἐφʼ ἡμῖν") || term.includes("eph’ hēmin")) {
             const re = /ἐφ[ʼ'’]\s*ἡμῖν/gi;
             document.getElementById('greekText').innerHTML = raw.replace(re, `<span class="grc-word-highlight" style="background:var(--highlight-bg)">$&</span>`);
             return;
         }
-        
+
         const lemma = term.split(' ')[0];
         const r = stemMap[lemma] || normalize(lemma.slice(0, -2));
         const nr = normalize(r);
-        
-        // Tokenization logic
+
         const words = raw.split(/(\s+|\p{P}+)/u);
         const processed = words.map(w => {
             const nw = normalize(w);
@@ -210,42 +484,127 @@
         document.getElementById('greekText').innerHTML = processed.join('');
     }
 
-    function setupSelectors() {
+    function populateChapterOptions(entries) {
         const selector = document.getElementById('chapterSelect');
+        selector.innerHTML = '';
+        entries.forEach(entry => {
+            const opt = document.createElement('option');
+            opt.value = entry.ref;
+            opt.textContent = `Book ${entry.book}, Ch. ${entry.chapter}`;
+            selector.appendChild(opt);
+        });
+    }
+
+    function setupSelectors() {
         const conceptSelector = document.getElementById('conceptSelect');
         const uniqueTerms = new Set();
-        selector.innerHTML = '';
+        populateChapterOptions(discoursesData);
+
         discoursesData.forEach(entry => {
-            const opt = document.createElement('option');
-            opt.value = entry.ref; 
-            opt.textContent = `Book ${entry.book}, Ch. ${entry.chapter}`; 
-            selector.appendChild(opt);
             (entry.thematic_lexicon || []).forEach(item => uniqueTerms.add(item.term));
         });
 
-        Array.from(uniqueTerms).sort((a,b) => normalize(a).localeCompare(normalize(b))).forEach(term => {
+        Array.from(uniqueTerms).sort((a, b) => normalize(a).localeCompare(normalize(b))).forEach(term => {
             const opt = document.createElement('option');
-            opt.value = term; opt.textContent = term;
+            opt.value = term;
+            opt.textContent = term;
             conceptSelector.appendChild(opt);
         });
     }
 
-    document.getElementById('conceptSelect').onchange = (e) => {
-        const term = e.target.value;
+    function applyFiltersAndRender(preferredRef = null) {
+        const filtered = getFilteredEntries();
+        populateChapterOptions(filtered);
+        if (!filtered.length) {
+            currentRef = null;
+            document.getElementById('greekText').textContent = 'No sections match this filter.';
+            document.getElementById('englishText').textContent = '';
+            document.getElementById('notesContent').textContent = '';
+            document.getElementById('lexiconTags').innerHTML = '';
+            updateNavUI();
+            return;
+        }
+        const match = preferredRef && filtered.some(e => String(e.ref) === String(preferredRef));
+        render(match ? preferredRef : filtered[0].ref, { updateHash: !preferredRef });
+    }
+
+    function stepSection(delta) {
         const selector = document.getElementById('chapterSelect');
-        selector.innerHTML = '';
-        const filtered = term === 'all' ? discoursesData : discoursesData.filter(en => (en.thematic_lexicon || []).some(l => l.term === term));
-        filtered.forEach(entry => {
-            const opt = document.createElement('option');
-            opt.value = entry.ref; 
-            opt.textContent = `Book ${entry.book}, Ch. ${entry.chapter}`;
-            selector.appendChild(opt);
-        });
-        if (filtered.length > 0) render(filtered[0].ref);
+        const nextIdx = selector.selectedIndex + delta;
+        if (nextIdx < 0 || nextIdx >= selector.options.length) return;
+        selector.selectedIndex = nextIdx;
+        render(selector.value);
+    }
+
+    function addCustomTag() {
+        if (!currentRef) return;
+        const input = document.getElementById('customTagInput');
+        const tag = input.value.trim().toLowerCase();
+        if (!tag) return;
+
+        const map = getCustomTagsMap();
+        const existing = new Set(map[currentRef] || []);
+        existing.add(tag);
+        map[currentRef] = Array.from(existing);
+        setCustomTagsMap(map);
+
+        input.value = '';
+        refreshSavedFilterOptions();
+        renderCustomTagsForCurrent();
+    }
+
+    document.getElementById('conceptSelect').onchange = () => applyFiltersAndRender(currentRef);
+    document.getElementById('savedFilterSelect').onchange = () => applyFiltersAndRender();
+    document.getElementById('chapterSelect').onchange = (e) => render(e.target.value);
+    document.getElementById('prevBtn').onclick = () => stepSection(-1);
+    document.getElementById('nextBtn').onclick = () => stepSection(1);
+
+    document.getElementById('favBtn').onclick = () => {
+        if (!currentRef) return;
+        const favs = getFavorites();
+        if (favs.has(currentRef)) favs.delete(currentRef);
+        else favs.add(currentRef);
+        setFavorites(favs);
+        updateNavUI();
     };
 
-    document.getElementById('chapterSelect').onchange = (e) => render(e.target.value);
+    document.getElementById('addTagBtn').onclick = addCustomTag;
+    document.getElementById('customTagInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            addCustomTag();
+        }
+    });
+
+    document.getElementById('dogEarBtn').onclick = () => {
+        if (!currentRef) return;
+        const saved = getSavedDogEar();
+        setSavedDogEar(saved === currentRef ? null : currentRef);
+        updateNavUI();
+    };
+
+    document.getElementById('jumpDogEarBtn').onclick = () => {
+        const saved = getSavedDogEar();
+        if (saved) render(saved);
+    };
+
+    document.addEventListener('keydown', (e) => {
+        const tag = document.activeElement?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            stepSection(-1);
+        } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            stepSection(1);
+        }
+    });
+
     init();
 </script>
 </body>
 </html>
+```[cite: 6]
+
+### Ready to Deploy
+All three readers (`Meditations_Reader.html`, `Enchiridion_Reader.html`, and `Discourses_Reader.html`) now share the same zero-maintenance controls with isolated `localStorage` keys (`_meditations`, `_enchiridion`, `_discourses`). Once you verify `Discourses_Reader.html` at `[http://127.0.0.1:9123/Discourses_Reader.html](http://127.0.0.1:9123/Discourses_Reader.html)`, a single `git add` / `commit` / `push` on `main` will publish the full set to GitHub Pages.

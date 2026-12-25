@@ -22,13 +22,38 @@
         }
 
         header {
-            width: 100%; text-align: center; padding: 50px 0;
+            width: 100%; text-align: center; padding: 50px 20px;
             background: white; border-bottom: 4px solid var(--stoic-red);
             box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            box-sizing: border-box;
         }
 
         h1 { margin: 0; font-variant: small-caps; font-size: 2.5em; color: var(--stoic-red); }
         .subtitle { font-style: italic; color: #666; margin-top: 10px; }
+
+        .header-actions {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .guide-link {
+            display: inline-block;
+            padding: 8px 16px;
+            border: 1px solid var(--stoic-red);
+            border-radius: 4px;
+            color: var(--stoic-red);
+            text-decoration: none;
+            font-size: 0.9em;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .guide-link:hover {
+            background-color: var(--stoic-red);
+            color: white;
+        }
 
         .library-container {
             display: grid;
@@ -53,9 +78,9 @@
 
         .book-card h2 { color: var(--stoic-red); margin-top: 0; font-size: 1.5em; }
         .book-card p { font-size: 0.95em; line-height: 1.6; color: #555; }
-        
+
         .author { font-weight: bold; font-variant: small-caps; margin-bottom: 15px; display: block; }
-        
+
         .btn {
             margin-top: 20px; padding: 10px 20px;
             background: var(--stoic-red); color: white;
@@ -63,19 +88,18 @@
             font-size: 0.85em; letter-spacing: 1px;
         }
 
-        footer { 
+        footer {
             width: 100%;
-            margin-top: auto; 
-            padding: 40px 0; 
+            margin-top: auto;
+            padding: 40px 20px;
             background-color: white;
             border-top: 1px solid var(--border-tan);
             text-align: center;
             color: #666;
+            box-sizing: border-box;
         }
 
-        .footer-content { width: 80%; max-width: 800px; margin: 0 auto; line-height: 1.6; }
-        .footer-note { font-size: 0.85em; margin-bottom: 10px; }
-        .copyright { font-size: 0.75em; color: #999; margin-top: 15px; }
+        .citation-block { width: 80%; max-width: 800px; margin: 16px auto 0; line-height: 1.6; }
     </style>
 </head>
 <body>
@@ -83,9 +107,12 @@
 <header>
     <h1>The Digital Stoic Library</h1>
     <div class="subtitle">Interactive Greek-English texts with Stoic annotation and indexing</div>
+    <div class="header-actions">
+        <a href="guide.html" class="guide-link">How to Use This</a>
+    </div>
 </header>
 
-<div class="library-container">
+<main class="library-container">
 
     <a href="Meditations_Reader.html" class="book-card">
         <div>
@@ -95,7 +122,7 @@
         </div>
         <div class="btn">Enter Library</div>
     </a>
-    
+
     <a href="Enchiridion_Reader.html" class="book-card">
         <div>
             <span class="author">Epictetus</span>
@@ -113,18 +140,20 @@
         </div>
         <div class="btn">Enter Library</div>
     </a>
-</div>
 
-    <footer>
-        <p><strong>Developed & Curated by Walter N. Moss</strong></p>
-        <p>Iowa State University | Roy J. Carver Department of Biochemistry, Biophysics, and Molecular Biology</p>
-        <p>Source Greek Texts: <strong>Perseus Digital Library</strong></p>
-        <p>Code: <strong>MIT License</strong> | Data: <strong>CC BY-NC 4.0 International</strong></p>
-        <div class="citation-block">
-            <p><strong>Citation:</strong></p>
-            <p>Moss, W.N. (2026). Data Paper: The Digital Stoic Library. <em>Knowledge Commons</em>. https://doi.org/10.5281/zenodo.18273320</p>
-        </div>
-    </footer>
+</main>
+
+<footer>
+    <p><strong>Developed &amp; Curated by Walter N. Moss</strong></p>
+    <p>Iowa State University | Roy J. Carver Department of Biochemistry, Biophysics, and Molecular Biology</p>
+    <p>Source Greek Texts: <strong>Perseus Digital Library</strong></p>
+    <p>Code: <strong>MIT License</strong> | Data: <strong>CC BY-NC 4.0 International</strong></p>
+    <div class="citation-block">
+        <p><strong>Citation:</strong></p>
+        <p>Moss, W.N. (2026). Data Paper: The Digital Stoic Library. <em>Knowledge Commons</em>. https://doi.org/10.5281/zenodo.18273320</p>
+    </div>
+</footer>
 
 </body>
 </html>
+```[cite: 1, 7, 8]
